@@ -20,8 +20,8 @@ int exam, gal;
 public:
 // Constructorius - kviecia kai sukuria objekta
 studentas(){
-    cout<<"Iveskite studento varda"; cin>>var;
-    cout<<"Iveskite studento pavarde"; cin>>var;
+    cout<<"Iveskite studento varda: "; cin>>var;
+    cout<<"Iveskite studento pavarde: "; cin>>pav;
    while (true){  // Ciklas tesis jeigu pasirenka 'n'
 
     int n; char uzkl;
