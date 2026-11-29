@@ -3,6 +3,8 @@
 #include <iomanip> //outputo formatavimas
 #include <algorithm> //rusiavimui
 #include <stdexcept> //klaidu apdorojimui
+#include "failai.h" //studentu failu generavimui
+#include <chrono> //programos veikimo laiko matavimui
 
 using std::cout; //naudojam cout be std::
 using std::cin;  //naudojam cin be std::
@@ -23,18 +25,36 @@ int skaicius(int min, int max){ //skaiciaus tikrinimo metodas
 
 int main (){
     try {
+        
         vector <studentas> grupe; //studentu duomenys
-        cout<<"1 - ranka, 2 - atsitiktiniai pazymiai, 3 - failas: ";
-        int rez=skaicius(1,3); //pasirenkam ivedimo buda
+        cout<<"1 - ranka, 2 - atsitiktiniai pazymiai, 3 - failas, 4 - failu generavimas: ";
+        int rez=skaicius(1, 4); //pasirenkam ivedimo buda
+        std::chrono::steady_clock::time_point bendraPradzia;
 
+        if (rez==4){
+    generuotiFaila("studentai1000.txt", 1000);
+    generuotiFaila("studentai10000.txt", 10000);
+    generuotiFaila("studentai100000.txt", 100000);
+    generuotiFaila("studentai1000000.txt", 1000000);
+    generuotiFaila("studentai10000000.txt", 10000000);
+
+    cout<<"Failai sugeneruoti!\n";     //failu generavimas
+         return 0;
+}
         if (rez==3){
             string failas, eil;
             cout<<"Failo pavadinimas: "; cin>>failas;
+            bendraPradzia = std::chrono::steady_clock::now();
+            auto pradzia = std::chrono::steady_clock::now();
             ifstream in(failas); //atidarom faila nuskaitymui
             if (!in) throw runtime_error("Nepavyko atidaryti failo");
             getline(in,eil); //praleidziam pirma eilute
             studentas A; //sukuriam objekta A
             while (in>>A) grupe.push_back(A); //nuskaitom studentus ir dedam i vektoriu
+            auto pabaiga = std::chrono::steady_clock::now();
+
+            std::chrono::duration<double> laikas = pabaiga - pradzia;
+            cout<<"Failo nuskaitymo laikas: "<<laikas.count()<<" s\n";
         }
         else {
             while (true){
@@ -64,20 +84,73 @@ int main (){
                 if (uzkl!='t' && uzkl!='T') break;
             }
         }
-        std::sort(grupe.begin(),grupe.end(),studentas::rikiuoti); //pagal pavarde
+        auto rikiavimoPradzia = std::chrono::steady_clock::now();
+
+std::sort(grupe.begin(),grupe.end(),studentas::rikiuoti);
+
+auto rikiavimoPabaiga = std::chrono::steady_clock::now();
+
+std::chrono::duration<double> rikiavimoLaikas = rikiavimoPabaiga - rikiavimoPradzia;
+
+cout<<"Rikiavimo laikas: "<<rikiavimoLaikas.count()<<" s\n";
 
 if (rez==3){ //jeigu duomenys nuskaitomi is failo
-    cout<<left<<setw(20)<<"Pavarde"<<setw(20)<<"Vardas";
-    cout<<right<<setw(18)<<"Galutinis (Vid.)";
-    cout<<setw(18)<<"Galutinis (Med.)"<<"\n";
-    cout<<string(76,'-')<<"\n";
 
-    for (auto &K : grupe){
-        K.skaiciuoti(false); //skaiciuojam pagal vidurki
-        cout<<K;
-        K.skaiciuoti(true); //skaiciuojam pagal mediana
-        cout<<setw(20)<<K.galutinis()<<"\n";
+    auto skirstymoPradzia = std::chrono::steady_clock::now();
+
+vector<studentas> vargsiukai;
+vector<studentas> kietiakai;
+
+for (auto &K : grupe){
+    K.skaiciuoti(false); //skaiciuojam pagal vidurki
+
+    if (K.galutinis()<5){
+        vargsiukai.push_back(K);
     }
+    else{
+        kietiakai.push_back(K);
+    }
+}
+
+auto skirstymoPabaiga = std::chrono::steady_clock::now();
+
+std::chrono::duration<double> skirstymoLaikas = skirstymoPabaiga - skirstymoPradzia;
+
+    cout<<"Skirstymo laikas: "<<skirstymoLaikas.count()<<" s\n";
+    cout<<"Studentu kiekis: "<<grupe.size()<<"\n";
+    cout<<"Vargsiukai: "<<vargsiukai.size()<<"\n";
+    cout<<"Kietiakai: "<<kietiakai.size()<<"\n";
+    
+auto irasymoPradzia = std::chrono::steady_clock::now();
+
+std::ofstream silpni("vargsiukai.txt");
+std::ofstream stiprus("kietiakai.txt");
+
+if (!silpni || !stiprus)
+    throw runtime_error("Nepavyko sukurti failu");
+
+for (const auto &K : vargsiukai){
+    silpni<<K<<"\n";
+}
+
+for (const auto &K : kietiakai){
+    stiprus<<K<<"\n";
+}
+
+silpni.close();
+stiprus.close();
+
+auto irasymoPabaiga = std::chrono::steady_clock::now();
+
+std::chrono::duration<double> irasymoLaikas = irasymoPabaiga - irasymoPradzia;
+
+cout<<"Irasymo laikas: "<<irasymoLaikas.count()<<" s\n";
+cout<<"Studentai issaugoti i failus!\n";
+auto bendraPabaiga = std::chrono::steady_clock::now();
+
+std::chrono::duration<double> bendrasLaikas = bendraPabaiga - bendraPradzia;
+
+cout<<"Bendras programos laikas: "<<bendrasLaikas.count()<<" s\n";
 }
 else{ //jeigu duomenys ivedami ranka arba generuojami
     cout<<"1 - vidurkis, 2 - mediana: ";

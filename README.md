@@ -1,41 +1,21 @@
-Studentu galutinio balo skaiciuokle
 
-v0.1 versija
+# Studentu galutinio balo skaiciuokle
 
-Programa skirta studentu duomenims ivesti, nuskaityti ir galutiniam pazymiui apskaiciuoti.
+## v0.2 versija
 
-Programos funkcijos
+Programa skirta studentu duomenims ivesti, nuskaityti, galutiniam pazymiui apskaiciuoti ir studentams suskirstyti i grupes.
 
-Rankinis studentu duomenu ivedimas.
+## v0.1 funkcijos
 
-Atsitiktinis pazymiu generavimas.
+- Rankinis studentu duomenu ivedimas.
+- Atsitiktinis pazymiu generavimas.
+- Duomenu nuskaitymas is failo.
+- Galutinio pazymio skaiciavimas pagal vidurki arba mediana.
+- Studentu rusiavimas pagal pavarde.
+- Rule of Three realizacija.
+- Klaidu apdorojimas.
 
-Duomenu nuskaitymas is failo.
+## v0.2 naujos funkcijos
 
-Galutinio pazymio skaiciavimas pagal vidurki arba mediana.
-
-Studentu rusiavimas pagal pavarde.
-
-Klaidu apdorojimas.
-
-Programos kompiliavimas
-
-g++ -std=c++17 main.cpp studentas.cpp -o studentai.exe
-
-Programos paleidimas
-
-.\studentai.exe
-
-Paleidus programa galima pasirinkti viena is triju duomenu ivedimo budu:
-
-Rankinis ivedimas.
-
-Atsitiktiniu pazymiu generavimas.
-
-Nuskaitymas is failo (kursiokai.txt).
-
-Galutinio pazymio formule
-
-Galutinis = 0.4 * ND + 0.6 * egzaminas
-
-ND - namu darbu vidurkis arba mediana.
+- Studentu duomenu failu generavimas.
+- Studentu skirstymas i vargsiukus ir kietiakus.
