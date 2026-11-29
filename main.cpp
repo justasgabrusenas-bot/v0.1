@@ -5,6 +5,8 @@
 #include <stdexcept> //klaidu apdorojimui
 #include "failai.h" //studentu failu generavimui
 #include <chrono> //programos veikimo laiko matavimui
+#include <list> //list konteineris
+#include <deque> //deque konteineris
 
 using std::cout; //naudojam cout be std::
 using std::cin;  //naudojam cin be std::
@@ -26,20 +28,32 @@ int skaicius(int min, int max){ //skaiciaus tikrinimo metodas
 int main (){
     try {
         
-        vector <studentas> grupe; //studentu duomenys
+        vector<studentas> grupe; //studentu duomenys
         cout<<"1 - ranka, 2 - atsitiktiniai pazymiai, 3 - failas, 4 - failu generavimas: ";
         int rez=skaicius(1, 4); //pasirenkam ivedimo buda
         std::chrono::steady_clock::time_point bendraPradzia;
 
         if (rez==4){
-    generuotiFaila("studentai1000.txt", 1000);
-    generuotiFaila("studentai10000.txt", 10000);
-    generuotiFaila("studentai100000.txt", 100000);
-    generuotiFaila("studentai1000000.txt", 1000000);
-    generuotiFaila("studentai10000000.txt", 10000000);
+    vector<int> kiekiai = {1000, 10000, 100000, 1000000, 10000000};
 
-    cout<<"Failai sugeneruoti!\n";     //failu generavimas
-         return 0;
+    for (int kiekis : kiekiai){
+        string failas = "studentai" + std::to_string(kiekis) + ".txt";
+
+        auto pradzia = std::chrono::steady_clock::now();
+
+        generuotiFaila(failas, kiekis);
+
+        auto pabaiga = std::chrono::steady_clock::now();
+
+        std::chrono::duration<double> laikas = pabaiga - pradzia;
+
+        cout<<"Generavimo laikas ("<<kiekis<<" studentu): "
+            <<laikas.count()<<" s\n";
+    }
+
+    cout<<"Failai sugeneruoti!\n";
+    return 0;
+
 }
         if (rez==3){
             string failas, eil;
@@ -97,6 +111,7 @@ cout<<"Rikiavimo laikas: "<<rikiavimoLaikas.count()<<" s\n";
 if (rez==3){ //jeigu duomenys nuskaitomi is failo
 
     auto skirstymoPradzia = std::chrono::steady_clock::now();
+
 
 vector<studentas> vargsiukai;
 vector<studentas> kietiakai;
