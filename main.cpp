@@ -7,6 +7,7 @@
 #include <chrono> //programos veikimo laiko matavimui
 #include <list> //list konteineris
 #include <deque> //deque konteineris
+#include <type_traits>
 
 using std::cout; //naudojam cout be std::
 using std::cin;  //naudojam cin be std::
@@ -17,6 +18,28 @@ using std::right;
 using std::setw;
 using std::ifstream;
 using std::runtime_error;
+// Pasirenkamas konteineris testavimui
+//using Konteineris = std::vector<studentas>;
+using Konteineris = std::list<studentas>;
+//using Konteineris = std::deque<studentas>;
+template <typename T>
+void rikiuotiGrupe(T &grupe){
+    if constexpr (std::is_same_v<T, std::list<studentas>>){
+        grupe.sort(studentas::rikiuoti);
+    }
+    else{
+        std::sort(grupe.begin(), grupe.end(), studentas::rikiuoti);
+    }
+}
+template <typename T>
+size_t atmintiesKiekis(const T &grupe){
+    if constexpr (std::is_same_v<T, std::vector<studentas>>){
+        return grupe.capacity() * sizeof(studentas);
+    }
+    else{
+        return grupe.size() * sizeof(studentas);
+    }
+}
 
 int skaicius(int min, int max){ //skaiciaus tikrinimo metodas
     int n; //ivestas skaicius
@@ -28,7 +51,7 @@ int skaicius(int min, int max){ //skaiciaus tikrinimo metodas
 int main (){
     try {
         
-        vector<studentas> grupe; //studentu duomenys
+        Konteineris grupe; //studentu duomenys
         cout<<"1 - ranka, 2 - atsitiktiniai pazymiai, 3 - failas, 4 - failu generavimas: ";
         int rez=skaicius(1, 4); //pasirenkam ivedimo buda
         std::chrono::steady_clock::time_point bendraPradzia;
@@ -100,7 +123,9 @@ int main (){
         }
         auto rikiavimoPradzia = std::chrono::steady_clock::now();
 
-std::sort(grupe.begin(),grupe.end(),studentas::rikiuoti);
+rikiuotiGrupe(grupe);
+
+
 
 auto rikiavimoPabaiga = std::chrono::steady_clock::now();
 
@@ -110,31 +135,77 @@ cout<<"Rikiavimo laikas: "<<rikiavimoLaikas.count()<<" s\n";
 
 if (rez==3){ //jeigu duomenys nuskaitomi is failo
 
+cout<<"1 - pirma strategija, 2 - antra strategija, 3 - optimizuota: ";
+
+int strategija = skaicius(1,3);
+
     auto skirstymoPradzia = std::chrono::steady_clock::now();
 
 
-vector<studentas> vargsiukai;
-vector<studentas> kietiakai;
+Konteineris vargsiukai;
+Konteineris kietiakai;
 
-for (auto &K : grupe){
-    K.skaiciuoti(false); //skaiciuojam pagal vidurki
+if (strategija==1){
+    for (auto &K : grupe){
+        K.skaiciuoti(false);
 
-    if (K.galutinis()<5){
-        vargsiukai.push_back(K);
+        if (K.galutinis()<5){
+            vargsiukai.push_back(K);
+        }
+        else{
+            kietiakai.push_back(K);
+        }
     }
-    else{
-        kietiakai.push_back(K);
+}
+ 
+    else if (strategija==2){
+    for (auto it=grupe.begin(); it!=grupe.end();){
+        it->skaiciuoti(false);
+
+        if (it->galutinis()<5){
+            vargsiukai.push_back(*it);
+            it=grupe.erase(it);
+        }
+        else{
+            ++it;
+        }
     }
 }
 
+else{
+    for (auto &K : grupe){
+        K.skaiciuoti(false);
+    }
+
+    auto riba = std::stable_partition(
+        grupe.begin(), grupe.end(),
+        [](const studentas &K){
+            return K.galutinis()>=5;
+        }
+    );
+
+    vargsiukai.assign(riba, grupe.end());
+    grupe.erase(riba, grupe.end());
+}
 auto skirstymoPabaiga = std::chrono::steady_clock::now();
+
+size_t atmintis = atmintiesKiekis(grupe) +
+                  atmintiesKiekis(vargsiukai) +
+                  atmintiesKiekis(kietiakai);
+
+cout<<"Konteineriu atmintis: "
+    <<atmintis / 1024.0<<" KB\n";
+
 
 std::chrono::duration<double> skirstymoLaikas = skirstymoPabaiga - skirstymoPradzia;
 
     cout<<"Skirstymo laikas: "<<skirstymoLaikas.count()<<" s\n";
-    cout<<"Studentu kiekis: "<<grupe.size()<<"\n";
-    cout<<"Vargsiukai: "<<vargsiukai.size()<<"\n";
-    cout<<"Kietiakai: "<<kietiakai.size()<<"\n";
+    cout<<"Studentu kiekis: "<<vargsiukai.size()+
+    (strategija==1 ? kietiakai.size() : grupe.size())<<"\n";
+
+      cout<<"Vargsiukai: "<<vargsiukai.size()<<"\n";
+      cout<<"Kietiakai: "<<
+    (strategija==1 ? kietiakai.size() : grupe.size())<<"\n";
     
 auto irasymoPradzia = std::chrono::steady_clock::now();
 
@@ -148,8 +219,16 @@ for (const auto &K : vargsiukai){
     silpni<<K<<"\n";
 }
 
-for (const auto &K : kietiakai){
-    stiprus<<K<<"\n";
+if (strategija==1){
+    for (const auto &K : kietiakai){
+        stiprus<<K<<"\n";
+    }
+}
+else{
+    for (const auto &K : grupe){
+        stiprus<<K<<"\n";
+    }
+
 }
 
 silpni.close();
