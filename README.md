@@ -44,3 +44,39 @@ Visi trys konteineriai teisingai suskirste 1000 studentu:
 Testavimas atliktas po viena karta su 1000 studentu.
 Didesniu failu konteineriu palyginimas neatliktas,
 todel rezultatai yra preliminarus.
+
+v1.0
+Realizuotos dvi studentu skirstymo strategijos ir papildoma optimizuota strategija naudojant std::stable_partition.
+
+Skirstymo spartos testavimas (1000 studentu)
+Konteineris	1 strategija (s)	2 strategija (s)
+vector	0.0006333	0.0138961
+list	0.0004685	0.0002281
+deque	0.0003564	0.0066834
+Vector optimizavimas ir atminties tyrimas
+Strategija	Laikas (s)	Atmintis (KB)
+1 strategija	0.0007677	260
+2 strategija	0.0157999	156
+Optimizuota	0.0005724	145.844
+Isvados
+List konteineris efektyviausiai veike naudojant antra strategija.
+
+Vector ir deque konteineriuose daznas elementu trynimas sumazina programos sparta.
+
+Naudojant stable_partition pagerinta vector skirstymo sparta.
+
+Antra strategija naudoja maziau atminties nei pirma.
+
+Atminties skaiciavimai yra apytiksliai.
+
+Programos paleidimas
+Kompiliavimas:
+
+g++ -std=c++17 main.cpp studentas.cpp failai.cpp -o studentai.exe
+
+Paleidimas:
+
+.\studentai.exe
+
+Pasirenkamas duomenu ivedimo budas, failas ir studentu skirstymo strategija.
+
