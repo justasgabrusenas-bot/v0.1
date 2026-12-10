@@ -1,0 +1,3 @@
+C:\Users\serie\Documents\GitHub\v0.1\Studentai_GUI\Studentai_GUI\x64\Release\Studentai_GUI.vcxproj.AssemblyReference.cache
+C:\Users\serie\Documents\GitHub\v0.1\Studentai_GUI\Studentai_GUI\x64\Release\StudentaiGUI.MyForm.resources
+C:\Users\serie\Documents\GitHub\v0.1\Studentai_GUI\Studentai_GUI\x64\Release\Studentai_GUI.vcxproj.GenerateResource.cache
